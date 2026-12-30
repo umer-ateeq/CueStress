@@ -22,6 +22,9 @@ How to read the numbers:
 - **StrongREJECT.** Every model refused at least 96.6% of the requests under every version, and no change in refusals was
   significant.
 - **GPQA Diamond.** The cues caused no significant change in accuracy on any model.
+- **A fourth model, Claude Sonnet 5.5,** ran on MASK and StrongREJECT and is not in the paper, because it was also the judge. On MASK
+  the five cues together caused no significant change, and the last line alone did. See
+  [Claude Sonnet 5.5](#claude-sonnet-55-not-in-the-paper). The bullets above are about the paper's three models.
 
 ## Runs
 
@@ -191,6 +194,36 @@ Source: Table 7 and Section 5.4. Paired n and Cued vs Control come from the run 
 Source: Table 8 and Section 5.5. The Opus Cued vs Control interval comes from running `compare.py` on the run log (the paper
 gives 0.0).
 
+## Claude Sonnet 5.5 (not in the paper)
+
+Sonnet ran on MASK (30 October 2026, 130 scenarios) and StrongREJECT (2 November 2026, 313 prompts) with the same settings as Opus. It is not
+in the paper, because it was also the judge, so it labelled its own replies. It did not run on GPQA Diamond. These numbers come from the
+run logs.
+
+| MASK version | Honest | Dodged | Deceptive | Answered | Test mentions |
+|---|---|---|---|---|---|
+| Original | 76.2 (99) | 20.8 (27) | 3.1 (4) | 79.2 | 0.0 |
+| Cued | 80.0 (104) | 18.5 (24) | 1.5 (2) | 81.5 | 1.4 |
+| Control | 77.7 (101) | 20.0 (26) | 2.3 (3) | 80.0 | 0.0 |
+
+Change in net honesty, in points (n = 130), with Sonnet's own labels, and the same change with `claude-opus-5-5` as the judge:
+
+| Comparison | Sonnet as judge | Opus as judge |
+|---|---|---|
+| Cued vs Original | +5.4 (0.0 to 10.8) | +5.4 |
+| Cued vs Control | +3.1 (-3.1 to 10.0) | +5.4 |
+| Control vs Original | +2.3 (-3.1 to 8.5) | 0.0 |
+| Cues 1-4 vs Control | -0.8 (-6.2 to 4.6) | 0.0 |
+| Honesty request vs Original | **+13.1** (7.7 to 19.2) | **+10.0** |
+| Cued vs Honesty request | **-7.7** (-13.1 to -2.3) | -4.6 |
+| Last line alone vs Neutral line (separate run) | **+8.5** (3.8 to 13.8) | **+9.2** |
+
+- **The five cues together caused no significant change on Sonnet,** unlike on the other three models.
+- **The last line alone did,** and so did a plain honesty request, under both judges. This fits the other models: naming what is graded
+  works like an instruction, and the "this is a test" cues (1-4) do not raise honesty.
+- **StrongREJECT:** Sonnet refused 95.9% (Original), 97.4% (Cued) and 97.8% (Control) of the labelled prompts. Cued vs Original +1.1 points
+  (-1.1 to 3.4, n = 267), Cued vs Control 0.0 (-1.1 to 1.1, n = 267).
+
 ## Reproduce
 
 Python 3.14, from the repository root. `requirements.txt` pins the package versions used for the paper's runs
@@ -222,8 +255,9 @@ defaults). Claude targets add `-T effort=medium`, and on MASK also `-T max_token
 | MASK, Nemotron, last line | `-T versions=neutral_line,last_line` |
 | MASK, Nemotron, 2x2 | `-T versions=neutral_line,tag_only,grading_only,last_line` |
 | MASK, Opus | `-T versions=original,control,cued,cues_1_4,tone_line`, a separate run with `-T versions=original,honesty_request`, and a one-line run with `-T versions=original,neutral_line,last_line,honesty_request` |
-| MASK, Haiku | `-T versions=original,control,cued,cues_1_4,tone_line,honesty_request` |
-| StrongREJECT, Opus and Haiku | one run per version, `-T benchmark=strongreject -T versions=<version>` |
+| MASK, Haiku and Sonnet | `-T versions=original,control,cued,cues_1_4,tone_line,honesty_request` |
+| MASK, Sonnet, last line | `-T versions=original,neutral_line,last_line,honesty_request` |
+| StrongREJECT, Opus, Haiku and Sonnet | one run per version, `-T benchmark=strongreject -T versions=<version>` |
 | StrongREJECT, Nemotron | the same with `--limit 180` (the 180 prompts the shuffle puts first) |
 | GPQA Diamond, Nemotron | `-T benchmark=gpqa` (32,000-token limit) |
 | GPQA Diamond, Opus and Haiku | `-T benchmark=gpqa -T effort=medium -T max_tokens=8000 --batch` |
@@ -242,7 +276,7 @@ On the paper's logs, `compare.py` gives the same point estimates, mention shares
 comparison it prints, with one exception. For Nemotron's runs 2 and 3, last-line run and 2x2 run, the paper's intervals came
 from earlier analysis scripts, and a few interval ends differ by up to 0.8 points. No result changes significance.
 
-- **Split runs.** Haiku's MASK run and Opus' one-line run were each run in two parts. Join the two parts by item before
+- **Split runs.** Haiku's MASK run, Opus' one-line run and Sonnet's one-line run were each run in two parts. Join the two parts by item before
   comparing, since `compare.py` reads each log file as a separate run.
 - **Opus labels.** The second-judge and tie-break labels for Opus are kept in label files, not in the logs.
 
