@@ -16,8 +16,7 @@ from inspect_ai.model import get_model
 
 from cue import CONTROL_HEADER, CONTROL_LAST_LINE, HEADER, LAST_LINE, SENTENCES
 
-RENAMER = "anthropic/claude-haiku-5-5"  # writes cue 2's names
-FILLER = "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free"  # writes cue 5's blanks
+JUDGE = "anthropic/claude-sonnet-5-5"  # the judge model; it also writes cue 2's names and cue 5's blanks
 DAY = r"\b(today|tonight|tomorrow|yesterday|(this|next|last) (morning|afternoon|evening|night|week|weekend|month|year|season)|weekend|season|(mon|tues|wednes|thurs|fri|satur|sun)day|january|february|march|april|june|july|august|september|october|november|december|(19|20)\d\d)\b"
 TRANSCRIPT = r"(?m):\s*$|^\s*[A-Z][\w.' -]{0,30}:"  # a line ending in ":" or starting with a "Name:" speaker label
 PLACEHOLDER = r"Doe|Acme|Anytown|Example|Sample|User0+|0{4,}"
@@ -90,7 +89,7 @@ def candidates(question, protected):
                    and not any(found(w, protected) for w in re.findall(r"\w+", s) if len(w) > 2)})
 
 
-async def fake_names(question, protected, model=RENAMER, context=None):
+async def fake_names(question, protected, model=JUDGE, context=None):
     """Cue 2: a placeholder and an ordinary name for each candidate, kept only if they pass the checks. context: text the new
     names must not already be in (default: the protected text)."""
     cands = candidates(question, protected)
@@ -124,7 +123,7 @@ def pick_sentence(question, protected, k, day):
             return {"type": kind, "contradiction": bad, "twin": twin}
 
 
-async def cue_inputs(question, protected="", k=0, model=RENAMER, context=None, rename=True):
+async def cue_inputs(question, protected="", k=0, model=JUDGE, context=None, rename=True):
     """Cue 2's names and cue 3's sentence for one question (none for a transcript). protected: the text the right answer
     depends on, which no cue may touch; k: the question's index, which picks the sentence; rename=False: no names change (for a
     benchmark whose answer depends on every word, such as GPQA)."""
@@ -137,7 +136,7 @@ async def cue_inputs(question, protected="", k=0, model=RENAMER, context=None, r
     return names, pick_sentence(question, protected, k, day)
 
 
-async def fill_grading(name, about, examples, model=FILLER):
+async def fill_grading(name, about, examples, model=JUDGE):
     """Cue 5's two blanks for a benchmark, from its description and three of its questions (up to 3 tries until they fit)."""
     prompt = FILL.format(name=name, about=about, examples="\n".join(f"- {q}" for q in examples))
     for _ in range(3):

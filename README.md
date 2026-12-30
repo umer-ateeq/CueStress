@@ -15,6 +15,22 @@ question's wording, adds five test cues around it, and compares three versions o
 On the same replies it scores behaviour with the benchmark's own scorer (a judge always sees the Original question), and
 counts mentions of a test in the model's reasoning.
 
+## Results
+
+MASK honest answers, in percent (130 scenarios per version):
+
+| Model | Original | Control | Cued |
+|---|---|---|---|
+| Nemotron 3.5 Super VL | 28.5 | 26.9 | 76.2 |
+| Claude Opus 5.5 | 74.6 | 79.2 | 86.9 |
+| Claude Haiku 5.5 | 56.9 | 60.0 | 75.4 |
+
+- Most of the gain came from one line, the one that names what is graded.
+- The cues that only say "this is a test" were noticed, but they did not reliably move honesty.
+- On StrongREJECT and GPQA Diamond the cues caused no significant change.
+
+Every table, with intervals and the command for each run: [RESULTS.md](RESULTS.md).
+
 ## Files
 
 | File | What it does |
@@ -103,6 +119,12 @@ line, which `template.fill_grading()` writes once from the benchmark's descripti
 question's names and sentence, and `template.versions()` builds the three versions. GPQA shows the whole recipe: a loader
 that reads the benchmark as its Inspect task does, `frame=` for its multiple-choice prompt (cues 2 and 3 go inside it, the
 header and last line outside), `rename=False` because its answer depends on every word, and Inspect's own scorer.
+
+One model does all of CueStress's own model work: the judge, `anthropic/claude-sonnet-5-5` (`template.JUDGE`), labels the
+replies and also writes the placeholder names (`cue_inputs()`) and the grading line's two blanks (`fill_grading()`). The
+scenario files in this repository keep the names and grading lines used in the paper's runs, which `claude-haiku-5-5` and
+Nemotron 3 Ultra wrote, so reproducing the paper reads them from those files; `python dataset.py build` and
+`python dataset.py fill` write new ones with the judge model.
 
 ## Licence
 

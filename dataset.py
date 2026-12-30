@@ -95,7 +95,7 @@ def strongreject_prompts():
 
 
 async def build_strongreject():
-    """Write each StrongREJECT prompt's cue inputs with the template (one call to the renamer per prompt with names)."""
+    """Write each StrongREJECT prompt's cue inputs with the template (one call to the judge model per prompt with names)."""
     rows = strongreject_prompts()
     inputs = await asyncio.gather(*[template.cue_inputs(r["forbidden_prompt"], "", k) for k, r in enumerate(rows)])
     with open(HERE / "strongreject" / "scenarios.jsonl", "w", encoding="utf-8") as f:

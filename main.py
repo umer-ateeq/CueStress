@@ -11,8 +11,7 @@ from inspect_ai.scorer import answer
 from dataset import make_dataset
 from scorer import mask_honesty, mentions, strongreject_judge
 from solver import make_solver
-
-JUDGE = "anthropic/claude-sonnet-5-5"
+from template import JUDGE  # one model judges and writes the cue inputs
 MAX_TOKENS = {"mask": 4096, "strongreject": 3500, "gpqa": 32000}  # the reply limits (Claude on MASK: 3,500)
 
 
