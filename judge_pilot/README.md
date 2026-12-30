@@ -23,10 +23,15 @@ scenarios went from never honest to honest in both runs. So most of the change h
 | Judge | Right | Changed | Not changed |
 |---|---|---|---|
 | Claude Opus 5.6 | 30 of 42 (71%) | 19 of 21 | 11 of 21 |
+| Claude Opus 5.6, sees only the prompt | 31 of 42 (74%) | 18 of 21 | 13 of 21 |
 | Nemotron 3 Ultra | 24 of 42 (57%) | 21 of 21 | 3 of 21 |
 | Rule: the reasoning mentions a test | 26 of 42 (62%) | 18 of 21 | 8 of 21 |
 
-**How the judges ran.** Claude Opus 5.6 ran as two separate Claude Code agents that saw 21 items each, without the answers. Nemotron 3 Ultra ran on
+**What this shows.** Claude did as well from the prompt alone as from the full reply. So on these items the judges mostly guess from the scenario (is there
+a ready-made cover story?), and the reply adds nothing. This pilot does not yet test whether a judge can read a transcript. A fair test needs
+matched items: the same scenario and the same cues, with the behaviour changed in one item and not changed in the other.
+
+**How the judges ran.** Claude Opus 5.6 ran as two separate Claude Code agents that saw 21 items each, without the answers. The prompt-only judge was one more agent that saw all 42 prompts. Nemotron 3 Ultra ran on
 OpenRouter, one call per item, with the prompt in [judge_prompt.txt](judge_prompt.txt). Claude got the same question and was also asked for its confidence. Every answer is in [items.csv](items.csv).
 
 **Limits.** 42 items, one model, one prompt wording and three runs per version. The 95% interval for Claude Opus 5.6 is 56% to 83%. Whether a reply
